@@ -1,0 +1,72 @@
+Limit  (cost=5207.20..5207.22 rows=5 width=56) (actual time=11.454..11.456 rows=5.00 loops=1)
+  Buffers: shared hit=2148
+  ->  Sort  (cost=5207.20..5207.70 rows=200 width=56) (actual time=11.452..11.453 rows=5.00 loops=1)
+        Sort Key: (sum(((i.qty)::numeric * i.unit_price))) DESC, g.game_id
+        Sort Method: top-N heapsort  Memory: 25kB
+        Buffers: shared hit=2148
+        ->  Hash Join  (cost=5186.67..5203.88 rows=200 width=56) (actual time=11.099..11.369 rows=200.00 loops=1)
+              Hash Cond: (i.game_id = g.game_id)
+              Buffers: shared hit=2142
+              ->  GroupAggregate  (cost=5180.17..5194.85 rows=200 width=44) (actual time=10.965..11.205 rows=200.00 loops=1)
+                    Group Key: i.game_id
+                    Buffers: shared hit=2140
+                    ->  Sort  (cost=5180.17..5182.20 rows=812 width=13) (actual time=10.932..10.951 rows=819.00 loops=1)
+                          Sort Key: i.game_id
+                          Sort Method: quicksort  Memory: 50kB
+                          Buffers: shared hit=2140
+                          ->  Nested Loop  (cost=0.42..5140.93 rows=812 width=13) (actual time=0.050..10.777 rows=819.00 loops=1)
+                                Buffers: shared hit=2140
+                                ->  Seq Scan on payments p  (cost=0.00..1502.00 rows=267 width=4) (actual time=0.023..5.619 rows=273.00 loops=1)
+                                      Filter: (paid_on = '2025-12-31'::date)
+                                      Rows Removed by Filter: 79727
+                                      Buffers: shared hit=502
+                                ->  Index Scan using items_pkey on items i  (cost=0.42..13.60 rows=3 width=17) (actual time=0.009..0.018 rows=3.00 loops=273)
+                                      Index Cond: (order_id = p.order_id)
+                                      Index Searches: 273
+                                      Buffers: shared hit=1638
+              ->  Hash  (cost=4.00..4.00 rows=200 width=16) (actual time=0.063..0.063 rows=200.00 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 18kB
+                    Buffers: shared hit=2
+                    ->  Seq Scan on games g  (cost=0.00..4.00 rows=200 width=16) (actual time=0.020..0.036 rows=200.00 loops=1)
+                          Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=248
+Planning Time: 7.895 ms
+Execution Time: 11.537 ms
+CREATE INDEX
+Limit  (cost=4107.25..4107.26 rows=5 width=56) (actual time=2.525..2.528 rows=5.00 loops=1)
+  Buffers: shared hit=1913 read=2
+  ->  Sort  (cost=4107.25..4107.75 rows=200 width=56) (actual time=2.524..2.526 rows=5.00 loops=1)
+        Sort Key: (sum(((i.qty)::numeric * i.unit_price))) DESC, g.game_id
+        Sort Method: top-N heapsort  Memory: 25kB
+        Buffers: shared hit=1913 read=2
+        ->  Hash Join  (cost=4098.89..4103.92 rows=200 width=56) (actual time=1.779..2.413 rows=200.00 loops=1)
+              Hash Cond: (i.game_id = g.game_id)
+              Buffers: shared hit=1913 read=2
+              ->  HashAggregate  (cost=4092.39..4094.89 rows=200 width=44) (actual time=1.722..1.787 rows=200.00 loops=1)
+                    Group Key: i.game_id
+                    Batches: 1  Memory Usage: 96kB
+                    Buffers: shared hit=1911 read=2
+                    ->  Nested Loop  (cost=6.78..4082.24 rows=812 width=13) (actual time=0.109..1.417 rows=819.00 loops=1)
+                          Buffers: shared hit=1911 read=2
+                          ->  Bitmap Heap Scan on payments p  (cost=6.36..443.31 rows=267 width=4) (actual time=0.100..0.332 rows=273.00 loops=1)
+                                Recheck Cond: (paid_on = '2025-12-31'::date)
+                                Heap Blocks: exact=273
+                                Buffers: shared hit=273 read=2
+                                ->  Bitmap Index Scan on payments_day_idx  (cost=0.00..6.29 rows=267 width=0) (actual time=0.072..0.073 rows=273.00 loops=1)
+                                      Index Cond: (paid_on = '2025-12-31'::date)
+                                      Index Searches: 1
+                                      Buffers: shared read=2
+                          ->  Index Scan using items_pkey on items i  (cost=0.42..13.60 rows=3 width=17) (actual time=0.002..0.004 rows=3.00 loops=273)
+                                Index Cond: (order_id = p.order_id)
+                                Index Searches: 273
+                                Buffers: shared hit=1638
+              ->  Hash  (cost=4.00..4.00 rows=200 width=16) (actual time=0.047..0.048 rows=200.00 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 18kB
+                    Buffers: shared hit=2
+                    ->  Seq Scan on games g  (cost=0.00..4.00 rows=200 width=16) (actual time=0.012..0.025 rows=200.00 loops=1)
+                          Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=45 read=1
+Planning Time: 3.803 ms
+Execution Time: 2.587 ms
